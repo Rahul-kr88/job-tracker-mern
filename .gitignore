@@ -1,0 +1,13 @@
+# Backend and frontend dependencies
+node_modules/
+client/node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Frontend build files
+client/dist/
+
+# Debug logs
+npm-debug.log*
