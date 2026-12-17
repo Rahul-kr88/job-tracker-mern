@@ -3,7 +3,7 @@ import axios from "axios";
 
 // Create an Axios instance for communicating with backend
 const API = axios.create({
-    baseURL: "http://localhost:5000/api"
+    baseURL: "https://job-tracker-mern-5rpb.onrender.com/api"
 });
 
 // Automatically attach JWT token to requests
