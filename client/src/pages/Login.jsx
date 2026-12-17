@@ -82,6 +82,16 @@ const Login = () => {
 
                 {/* Submit button */}
                 <button type="submit">Login</button>
+                {/* Link for new users to create an account */}
+<p>
+    New user?{" "}
+    <span
+        onClick={() => navigate("/register")}
+        style={{ color: "blue", cursor: "pointer" }}
+    >
+        Create an Account
+    </span>
+</p>
 
             </form>
         </div>
