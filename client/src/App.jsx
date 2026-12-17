@@ -1,6 +1,6 @@
 
 // Import React Router components
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 // Import page components
 import Register from "./pages/Register";
@@ -55,6 +55,8 @@ function App() {
                         </ProtectedRoute>
                     }
                 />
+                {/* Redirect homepage to Login page */}
+                  <Route path="/" element={<Navigate to="/login" replace />} />
 
             </Routes>
 
