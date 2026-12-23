@@ -2,13 +2,13 @@
 // Import React hooks
 import { useState, useEffect, useContext } from "react";
 
-// Import Axios API instance to communicate with the backend
+// Import Axios API instance
 import API from "../services/api";
 
-// Import navigation hook to move between pages
+// Import navigation hook
 import { useNavigate } from "react-router-dom";
 
-// Import authentication context to access logout function
+// Import authentication context
 import AuthContext from "../context/AuthContext";
 
 // Import Dashboard CSS
@@ -16,76 +16,99 @@ import "../App.css";
 
 const Dashboard = () => {
 
-    // Create a navigation function
+    // Create navigation function
     const navigate = useNavigate();
 
-    // Get logout function from AuthContext
+    // Get logout function
     const { logout } = useContext(AuthContext);
 
-    // Store all job applications fetched from the backend
+    // Store all job applications
     const [jobs, setJobs] = useState([]);
 
-    // Fetch job applications when the Dashboard component loads
+    // Store company search input
+    const [searchTerm, setSearchTerm] = useState("");
+
+    // Store selected status filter
+    const [selectedStatus, setSelectedStatus] = useState("All");
+
+    // Fetch jobs when Dashboard loads
     useEffect(() => {
 
-        // Function to get job applications from the backend
+        // Function to fetch jobs from backend
         const fetchJobs = async () => {
             try {
-                // Send GET request to fetch the logged-in user's jobs
+                // Send GET request to backend
                 const response = await API.get("/jobs");
 
-                // Store the received job applications in React state
+                // Store jobs in state
                 setJobs(response.data);
 
             } catch (error) {
-                // Display an error in the browser console if fetching fails
+                // Display error in console
                 console.error("Failed to fetch jobs:", error);
             }
         };
 
-        // Call the function to fetch jobs
+        // Call fetch function
         fetchJobs();
 
     }, []);
 
-    // Count the number of applications with Applied status
+    // Count Applied applications
     const appliedCount = jobs.filter(
         (job) => job.status === "Applied"
     ).length;
 
-    // Count the number of applications with Interview status
+    // Count Interview applications
     const interviewCount = jobs.filter(
         (job) => job.status === "Interview"
     ).length;
 
-    // Count the number of applications with Offer status
+    // Count Offer applications
     const offerCount = jobs.filter(
         (job) => job.status === "Offer"
     ).length;
 
-    // Count the number of applications with Rejected status
+    // Count Rejected applications
     const rejectedCount = jobs.filter(
         (job) => job.status === "Rejected"
     ).length;
 
+    // Filter jobs based on company name and status
+    const filteredJobs = jobs.filter((job) => {
+
+        // Check whether company name matches search input
+        const matchesSearch = job.company
+            .toLowerCase()
+            .includes(searchTerm.toLowerCase());
+
+        // Check whether job status matches selected filter
+        const matchesStatus =
+            selectedStatus === "All" ||
+            job.status === selectedStatus;
+
+        // Show job only when both conditions match
+        return matchesSearch && matchesStatus;
+    });
+
     // Function to delete a job application
     const handleDelete = async (id) => {
 
-        // Ask the user to confirm before deleting
+        // Ask user for confirmation
         const confirmDelete = window.confirm(
             "Are you sure you want to delete this job application?"
         );
 
-        // Stop the function if the user clicks Cancel
+        // Stop if user cancels
         if (!confirmDelete) {
             return;
         }
 
         try {
-            // Send DELETE request to the backend for the selected job
+            // Send DELETE request
             await API.delete(`/jobs/${id}`);
 
-            // Remove the deleted job from the React state
+            // Remove deleted job from state
             setJobs((prevJobs) =>
                 prevJobs.filter((job) => job._id !== id)
             );
@@ -94,24 +117,24 @@ const Dashboard = () => {
             alert("Job application deleted successfully");
 
         } catch (error) {
-            // Show an error message if deletion fails
+            // Display error message
             alert(error.response?.data?.message || "Failed to delete job");
         }
     };
 
-    // Function to log out the current user
+    // Function to log out
     const handleLogout = () => {
 
-        // Clear the user's authentication data
+        // Clear authentication data
         logout();
 
-        // Redirect the user to the Login page
+        // Navigate to login page
         navigate("/login");
     };
 
     return (
 
-        // Main container for the Dashboard page
+        // Main Dashboard container
         <div className="page-container">
 
             {/* Dashboard heading */}
@@ -125,31 +148,27 @@ const Dashboard = () => {
                 Logout
             </button>
 
-            {/* Display total number of job applications */}
+            {/* Total applications count */}
             <h2>My Applications ({jobs.length})</h2>
 
-            {/* Statistics section containing four cards */}
+            {/* Statistics cards */}
             <div className="stats-container">
 
-                {/* Card showing Applied applications count */}
                 <div className="stat-card">
                     <h3>Applied</h3>
                     <p>{appliedCount}</p>
                 </div>
 
-                {/* Card showing Interview applications count */}
                 <div className="stat-card">
                     <h3>Interview</h3>
                     <p>{interviewCount}</p>
                 </div>
 
-                {/* Card showing Offer applications count */}
                 <div className="stat-card">
                     <h3>Offers</h3>
                     <p>{offerCount}</p>
                 </div>
 
-                {/* Card showing Rejected applications count */}
                 <div className="stat-card">
                     <h3>Rejected</h3>
                     <p>{rejectedCount}</p>
@@ -157,56 +176,80 @@ const Dashboard = () => {
 
             </div>
 
-            {/* Button to navigate to the Add Job page */}
+            {/* Add Job button */}
             <button onClick={() => navigate("/add-job")}>
                 Add Job
             </button>
 
-            {/* Display job applications */}
-            {jobs.length === 0 ? (
+            {/* Search and filter section */}
+            <div className="filter-container">
 
-                // Show this message when there are no job applications
-                <p>No job applications found.</p>
+                {/* Search by company name */}
+                <input
+                    type="text"
+                    placeholder="Search by company name..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                />
+
+                {/* Filter applications by status */}
+                <select
+                    value={selectedStatus}
+                    onChange={(e) => setSelectedStatus(e.target.value)}
+                >
+                    <option value="All">All Statuses</option>
+                    <option value="Applied">Applied</option>
+                    <option value="Interview">Interview</option>
+                    <option value="Offer">Offer</option>
+                    <option value="Rejected">Rejected</option>
+                </select>
+
+            </div>
+
+            {/* Display filtered job applications */}
+            {filteredJobs.length === 0 ? (
+
+                // Message when no matching jobs exist
+                <p>No matching job applications found.</p>
 
             ) : (
 
-                // Container that holds all job application cards
+                // Container for job cards
                 <div className="jobs-container">
 
-                    {/* Loop through every job application */}
-                    {jobs.map((job) => (
+                    {/* Loop through filtered jobs */}
+                    {filteredJobs.map((job) => (
 
-                        // Create a separate card for each job
                         <div className="job-card" key={job._id}>
 
-                            {/* Display company name */}
+                            {/* Company name */}
                             <h3>{job.company}</h3>
 
-                            {/* Display job position */}
+                            {/* Job position */}
                             <p>Position: {job.position}</p>
 
-                            {/* Display current application status */}
+                            {/* Application status */}
                             <p>Status: {job.status}</p>
 
-                            {/* Display application date */}
+                            {/* Application date */}
                             <p>
                                 Applied Date: {job.appliedDate?.split("T")[0]}
                             </p>
 
-                            {/* Display additional notes */}
+                            {/* Additional notes */}
                             <p>Notes: {job.notes}</p>
 
-                            {/* Container for Edit and Delete buttons */}
+                            {/* Edit and Delete buttons */}
                             <div className="job-actions">
 
-                                {/* Navigate to Edit Job page with the job ID */}
+                                {/* Edit job */}
                                 <button
                                     onClick={() => navigate(`/edit-job/${job._id}`)}
                                 >
                                     Edit
                                 </button>
 
-                                {/* Delete the selected job application */}
+                                {/* Delete job */}
                                 <button onClick={() => handleDelete(job._id)}>
                                     Delete
                                 </button>
@@ -223,5 +266,5 @@ const Dashboard = () => {
     );
 };
 
-// Export Dashboard so it can be used in App.jsx
+// Export Dashboard component
 export default Dashboard;

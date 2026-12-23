@@ -4,6 +4,18 @@ A full-stack Job Tracker application that helps users manage and monitor their j
 
 Users can register, log in, add job applications, update application statuses, and track their progress through a dashboard.
 
+## Live Application
+
+- **Frontend:** https://job-tracker-mern-black.vercel.app
+- **Backend:** https://job-tracker-mern-5rpb.onrender.com
+
+## Demo Login Credentials
+
+Use the following credentials to explore the application:
+
+- **Email:** rahul@gmail.com
+- **Password:** 123456
+
 ## Features
 
 - **User Authentication:** Secure user registration and login using JWT.
@@ -13,6 +25,8 @@ Users can register, log in, add job applications, update application statuses, a
 - **Add Applications:** Store company name, job position, application date, status, and notes.
 - **Edit Applications:** Update existing job application details.
 - **Delete Applications:** Remove job applications.
+- **Search Applications:** Search job applications by company name.
+- **Filter Applications:** Filter applications by status.
 - **Protected Routes:** Restrict access to authenticated users.
 - **User Data Isolation:** Users can access only their own job applications.
 - **Responsive UI:** Clean and user-friendly interface.
@@ -162,14 +176,13 @@ All job application endpoints require a valid JWT Bearer token.
 - Protected backend routes using authentication middleware.
 - User-specific job application access.
 - Environment variables used for sensitive configuration.
+- Centralized JSON error handling and input validation.
 
 ## Future Improvements
 
-- Search and filter job applications.
 - Application status update history.
 - Email notifications and reminders.
 - Analytics and visual reports.
-- Deployment with live application URLs.
 
 ## Author
 
