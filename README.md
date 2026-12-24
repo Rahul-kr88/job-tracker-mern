@@ -13,7 +13,7 @@ Users can register, log in, add job applications, update application statuses, a
 
 Use the following credentials to explore the application:
 
-- **Email:** rahul@gmail.com
+- **Email:** archana@gmail.com
 - **Password:** 123456
 
 ## Features
